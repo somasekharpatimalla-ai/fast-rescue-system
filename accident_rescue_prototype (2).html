@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accident Awareness & Fast Rescue — Prototype</title>
+<style>
+:root{--navy:#10243a;--blue:#1769aa;--red:#d92d3a;--green:#18865a;--bg:#f3f6fa;--ink:#172b3d;--muted:#66788a;--line:#dce4ec}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,#10243a,#1769aa);color:white;padding:22px 5vw 24px}
+header .eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:1.6px;opacity:.85}
+header h1{font-size:clamp(24px,4vw,36px);margin:8px 0}header p{margin:0;color:#e2edf7;max-width:700px;line-height:1.5}
+.wrap{max-width:1120px;margin:22px auto;padding:0 16px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:11px 15px;font-weight:700}
+.tab{background:white;color:var(--navy);border:1px solid var(--line)}.tab.active{background:var(--blue);color:white}
+.layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(270px,.8fr);gap:18px}
+.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 5px 18px #10243a0b}
+h2{margin:0 0 8px;font-size:22px}h3{margin:0 0 8px;font-size:16px}.muted{color:var(--muted);font-size:14px;line-height:1.5}
+.field{margin:14px 0}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbd6e0;border-radius:9px;font:inherit;background:white}
+.primary{background:var(--red);color:white}.blue{background:var(--blue);color:white}.soft{background:#eaf2fa;color:var(--blue)}.green{background:var(--green);color:white}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.notice{padding:12px 14px;border-radius:10px;background:#fff2e7;color:#8c4214;font-size:13px;line-height:1.45;margin-top:14px}
+.status{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:99px;background:#e7f7ee;color:#146b44;font-weight:700;font-size:12px}
+.dot{width:8px;height:8px;background:var(--green);border-radius:50%}
+.map{height:280px;border-radius:13px;overflow:hidden;position:relative;background:#e7f0e8;border:1px solid #d1dfd3}
+.road{position:absolute;background:#fff;border:2px solid #d4dce1;border-radius:99px;transform-origin:center}
+.road.r1{width:120%;height:34px;left:-10%;top:43%;transform:rotate(-18deg)}.road.r2{width:100%;height:27px;left:8%;top:58%;transform:rotate(38deg)}.road.r3{width:30px;height:130%;left:60%;top:-15%;transform:rotate(14deg)}
+.block{position:absolute;background:#d6e6d6;border-radius:6px;width:52px;height:35px}.b1{top:12%;left:10%}.b2{top:18%;right:12%;width:70px}.b3{bottom:10%;left:12%;height:48px}.b4{bottom:13%;right:13%;width:68px;height:45px}
+.pin{position:absolute;left:49%;top:33%;transform:translate(-50%,-50%);background:var(--red);color:white;width:44px;height:44px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:grid;place-items:center;box-shadow:0 4px 12px #d92d3a55}
+.pin span{transform:rotate(45deg);font-size:20px}.maplabel{position:absolute;left:50%;top:19%;transform:translateX(-50%);background:white;padding:7px 10px;border-radius:8px;box-shadow:0 2px 8px #0001;font-size:12px;font-weight:bold;white-space:nowrap}
+.mapfoot{display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:13px;color:var(--muted)}
+.steps{display:grid;gap:10px;margin-top:15px}.step{display:flex;gap:10px;align-items:flex-start;padding:11px;border:1px solid var(--line);border-radius:10px}.num{flex:0 0 28px;height:28px;border-radius:50%;background:#eaf2fa;color:var(--blue);display:grid;place-items:center;font-weight:bold}
+.alerts{display:grid;gap:10px;margin-top:14px}.alert{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:10px;padding:12px}.alert small{display:block;color:var(--muted);margin-top:4px}.badge{font-size:11px;font-weight:bold;padding:5px 8px;border-radius:99px;background:#fff0d7;color:#8c5a00;white-space:nowrap}.badge.sent{background:#e4f7ec;color:#146b44}
+.hidden{display:none!important}.footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.panel{padding:17px}.map{height:240px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Student project • Clickable demo</div>
+  <h1>Accident Awareness & Fast Rescue</h1>
+  <p>GPS location sharing • Emergency alerts • Responder coordination</p>
+</header>
+<div class="wrap">
+  <nav class="tabs" aria-label="Prototype screens">
+    <button class="tab active" data-screen="report">1. Report accident</button>
+    <button class="tab" data-screen="tracking">2. GPS tracking</button>
+    <button class="tab" data-screen="dashboard">3. Responder dashboard</button>
+  </nav>
+  <section id="report" class="screen">
+    <div class="layout">
+      <div class="panel">
+        <h2>Report an accident</h2>
+        <p class="muted">Demo form based on your presentation. Submit a sample report to see how the alert flow works.</p>
+        <div class="field"><label for="incident">Incident type</label><select id="incident"><option>Road accident</option><option>Two-wheeler crash</option><option>Vehicle collision</option><option>Pedestrian accident</option></select></div>
+        <div class="field"><label for="severity">Severity (witness estimate)</label><select id="severity"><option>Unknown / needs assessment</option><option>Minor injury</option><option>Serious injury</option><option>Critical emergency</option></select></div>
+        <div class="field"><label for="location">Accident location (demo)</label><input id="location" value="Main Road, near Kanthampalem Road" /></div>
+        <div class="field"><label for="notes">Additional details (optional)</label><textarea id="notes" rows="3" placeholder="e.g., number of people involved, visible hazards"></textarea></div>
+        <div class="actions"><button class="primary" id="send">Send SOS alert</button><button class="soft" id="reset">Reset form</button></div>
+        <div class="notice">Prototype only: this demo does not contact real emergency services or access your phone’s live GPS. In a real emergency in India, call 112.</div>
+      </div>
+      <div class="panel">
+        <h3>How the prototype works</h3>
+        <div class="steps">
+          <div class="step"><span class="num">1</span><div><b>Witness reports</b><div class="muted">Incident type and location are entered.</div></div></div>
+          <div class="step"><span class="num">2</span><div><b>Alert is created</b><div class="muted">The app packages the incident details.</div></div></div>
+          <div class="step"><span class="num">3</span><div><b>Responders are notified</b><div class="muted">Dashboard statuses update in this simulated demo.</div></div></div>
+        </div>
+        <div id="reportStatus" class="notice" style="display:none"></div>
+      </div>
+    </div>
+  </section>
+  <section id="tracking" class="screen hidden">
+    <div class="layout">
+      <div class="panel">
+        <h2>GPS signal tracking</h2><p class="muted">Illustrative map — the pin is a sample location, not live GPS.</p>
+        <div class="map" role="img" aria-label="Illustrative map with accident location pin">
+          <div class="block b1"></div><div class="block b2"></div><div class="block b3"></div><div class="block b4"></div>
+          <div class="road r1"></div><div class="road r2"></div><div class="road r3"></div>
+          <div class="maplabel">Accident location (sample)</div><div class="pin"><span>!</span></div>
+        </div>
+        <div class="mapfoot"><span>📍 <b id="mapLocation">Main Road, near Kanthampalem Road</b></span><span>GPS: demo mode</span></div>
+        <div class="actions"><button class="blue" id="refreshLocation">Refresh demo location</button><button class="soft" id="toDashboard">View responder alerts</button></div>
+      </div>
+      <div class="panel"><h3>Location sharing checklist</h3>
+        <div class="steps">
+          <div class="step"><span class="num">✓</span><div><b>Location permission</b><div class="muted">A real app asks the user for permission.</div></div></div>
+          <div class="step"><span class="num">✓</span><div><b>Network connection</b><div class="muted">Location and alerts need a working connection or a designed fallback.</div></div></div>
+          <div class="step"><span class="num">✓</span><div><b>Share with responders</b><div class="muted">Send coordinates and a map link to authorized recipients.</div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="dashboard" class="screen hidden">
+    <div class="layout">
+      <div class="panel">
+        <h2>Emergency response dashboard</h2>
+        <p class="muted">Sample incident record and simulated notification statuses.</p>
+        <div><span class="status"><span class="dot"></span><span id="incidentStatus">Awaiting report</span></span></div>
+        <div class="steps">
+          <div class="step"><span class="num">!</span><div><b id="dashIncident">No incident submitted</b><div class="muted" id="dashLocation">Location will appear here.</div><div class="muted" id="dashSeverity">Severity: —</div></div></div>
+        </div>
+        <h3 style="margin-top:20px">Notification status</h3>
+        <div class="alerts">
+          <div class="alert"><div><b>🚑 Ambulance</b><small>Rescue team dispatch</small></div><span class="badge" id="ambulance">Waiting</span></div>
+          <div class="alert"><div><b>🚓 Police</b><small>Traffic / site assistance</small></div><span class="badge" id="police">Waiting</span></div>
+          <div class="alert"><div><b>🏥 Hospital</b><small>Prepare for patient arrival</small></div><span class="badge" id="hospital">Waiting</span></div>
+          <div class="alert"><div><b>👪 Family contact</b><small>Emergency contact notification</small></div><span class="badge" id="family">Waiting</span></div>
+        </div>
+        <div class="actions"><button class="green" id="markReached">Mark rescue team reached</button><button class="soft" id="backReport">Create another report</button></div>
+        <p class="muted" id="reachedMsg" style="margin-top:12px"></p>
+      </div>
+      <div class="panel"><h3>Communication flow</h3>
+        <div class="steps">
+          <div class="step"><span class="num">1</span><div><b>Witness / sensor</b><div class="muted">Accident is reported or detected.</div></div></div>
+          <div class="step"><span class="num">2</span><div><b>Mobile app + GPS</b><div class="muted">Location and details are collected.</div></div></div>
+          <div class="step"><span class="num">3</span><div><b>Alert engine</b><div class="muted">Information is prioritized for responders.</div></div></div>
+          <div class="step"><span class="num">4</span><div><b>Rescue + hospital</b><div class="muted">Responders use the shared location.</div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="footer">Academic prototype • Uses simulated data only • No real alerts are sent</div>
+</div>
+<script>
+const tabs=[...document.querySelectorAll('.tab')];
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('hidden',s.id!==id));tabs.forEach(t=>t.classList.toggle('active',t.dataset.screen===id));}
+tabs.forEach(t=>t.addEventListener('click',()=>showScreen(t.dataset.screen)));
+let submitted=false;
+const $=id=>document.getElementById(id);
+function setSent(id){$(id).textContent='Sent (demo)';$(id).classList.add('sent');}
+$('send').addEventListener('click',()=>{
+ const location=$('location').value.trim()||'Location not provided';
+ const incident=$('incident').value, severity=$('severity').value;
+ $('mapLocation').textContent=location;
+ $('dashIncident').textContent=incident;
+ $('dashLocation').textContent='📍 '+location;
+ $('dashSeverity').textContent='Severity: '+severity;
+ $('incidentStatus').textContent='Alert created (demo)';
+ ['ambulance','police','hospital','family'].forEach(id=>{ $(id).textContent='Sent (demo)';$(id).classList.add('sent');});
+ $('reportStatus').style.display='block';
+ $('reportStatus').textContent='SOS alert created in the prototype. Open the responder dashboard to see simulated notifications.';
+ submitted=true;
+ showScreen('dashboard');
+});
+$('reset').addEventListener('click',()=>{$('incident').selectedIndex=0;$('severity').selectedIndex=0;$('location').value='Main Road, near Kanthampalem Road';$('notes').value='';$('reportStatus').style.display='none';});
+$('refreshLocation').addEventListener('click',()=>{const locations=['Main Road, near Kanthampalem Road','College Junction (sample)','Bus Stand Road (sample)'];$('mapLocation').textContent=locations[Math.floor(Math.random()*locations.length)];});
+$('toDashboard').addEventListener('click',()=>showScreen('dashboard'));
+$('backReport').addEventListener('click',()=>showScreen('report'));
+$('markReached').addEventListener('click',()=>{if(!submitted){$('reachedMsg').textContent='Submit a demo incident first.';return;}$('incidentStatus').textContent='Rescue team reached (demo)';$('reachedMsg').textContent='Status updated in this prototype only. No real rescue team was contacted.';});
+</script>
+</body>
+</html>
